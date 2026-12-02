@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- OpenStreetMap needs to know which app is asking for map tiles, so we send the Referer -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Location Map</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <style>
+        html, body, #map { height: 100%; margin: 0; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script>
+        // Start with the whole Philippines in view
+        var map = L.map('map').setView([12.88, 121.77], 5);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            referrerPolicy: 'strict-origin-when-cross-origin',
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        var marker = null;
+        var circle = null;
+
+        // Called from the C# app: puts a pin on the map and zooms to it
+        function setLocation(lat, lng, accuracy) {
+            var pos = [lat, lng];
+
+            if (marker) {
+                marker.setLatLng(pos);
+            } else {
+                marker = L.marker(pos).addTo(map);
+                marker.bindPopup('This computer is here');
+            }
+
+            // The circle shows how sure Windows is about the position
+            if (circle) { map.removeLayer(circle); circle = null; }
+
+            if (accuracy > 0) {
+                circle = L.circle(pos, { radius: accuracy, color: '#1565c0', fillColor: '#42a5f5', fillOpacity: 0.2 }).addTo(map);
+                map.fitBounds(circle.getBounds(), { maxZoom: 18 });
+            } else {
+                map.setView(pos, 17);
+            }
+
+            marker.openPopup();
+        }
+    </script>
+</body>
+</html>
